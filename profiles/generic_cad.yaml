@@ -1,0 +1,25 @@
+profile_name: "generic_cad"
+description: "Starter template for custom architectural CAD office layer standards (AIA / ISO 13567 style)"
+default_units: "meters"
+snap_tolerance_m: 0.025
+min_room_area_sqm: 1.0
+wall_thickness_tol_m: 0.35
+
+layers:
+  plot_boundary: ["C-PROP-BNDY", "SITE-PLOT", "PLOT"]
+  floor_plate: ["A-AREA-GROSS", "A-FLOOR-OUTLINE", "GROSS_AREA"]
+  unit_boundary: ["A-AREA-UNIT", "A-UNIT-BNDY", "APARTMENT"]
+  room: ["A-AREA-ROOM", "A-AREA-IDEN", "ROOMS", "SPACES"]
+  balcony: ["A-AREA-BALC", "BALCONY", "TERRACE"]
+  lift: ["A-EQPM-ELEV", "ELEVATOR", "LIFT"]
+  staircase: ["A-FLOR-STRS", "STAIR", "STAIRS"]
+  shaft: ["A-FLOR-SHFT", "SHAFT", "DUCT", "RISER"]
+  lobby_corridor: ["A-AREA-CIRC", "CORRIDOR", "LOBBY", "PASSAGE"]
+  parking: ["A-PARK", "PARKING"]
+  door_or_opening: ["A-DOOR", "DOORS", "OPENINGS"]
+  room_text: ["A-ANNO-TEXT", "A-AREA-TEXT", "ROOM_LABELS", "TEXT"]
+  north_block: ["NORTH", "G-ANNO-NORT", "NORTH_ARROW"]
+
+text_matching:
+  search_all_layers_for_labels: true
+  strip_dimensions_regex: "\\d+(?:\\.\\d+)?\\s*(?:m|ft|'|\"|mm)?\\s*[xX×]\\s*\\d+(?:\\.\\d+)?\\s*(?:m|ft|'|\"|mm)?"

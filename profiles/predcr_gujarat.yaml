@@ -1,0 +1,25 @@
+profile_name: "predcr_gujarat"
+description: "Gujarat AMC/AUDA/ODPS PreDCR & AutoDCR standardized residential layer profile"
+default_units: "meters"
+snap_tolerance_m: 0.02
+min_room_area_sqm: 1.0
+wall_thickness_tol_m: 0.35
+
+layers:
+  plot_boundary: ["_Plot", "PLOT"]
+  floor_plate: ["_Floor", "_FloorInSection", "FLOOR_OUTLINE", "A-AREA-GROSS"]
+  unit_boundary: ["_UnitBUA", "_ResiFAR", "_Carpet", "_Tenement", "UNIT_BOUNDARY"]
+  room: ["_Room", "A-AREA-ROOM", "ROOM"]
+  balcony: ["_Balcony", "_Terrace", "_Verandah", "BALCONY"]
+  lift: ["_Lift", "_Elevator", "LIFT"]
+  staircase: ["_Staircase", "_Stair", "STAIRCASE"]
+  shaft: ["_Shaft", "_Ventilation", "_Duct", "_OTS", "SHAFT"]
+  lobby_corridor: ["_Passage", "_Corridor", "_Lobby", "_CommonArea", "CORRIDOR"]
+  parking: ["_Parking", "_CarParking", "PARKING"]
+  door_or_opening: ["_Door", "_Opening", "A-DOOR", "DOOR"]
+  room_text: ["_Room", "_RoomText", "_Text", "TEXT", "A-ANNO-TEXT"]
+  north_block: ["NORTH", "NORTH_ARROW", "_North"]
+
+text_matching:
+  search_all_layers_for_labels: true
+  strip_dimensions_regex: "\\d+['\"]?\\s*[xX×]\\s*\\d+['\"]?"
