@@ -5,13 +5,6 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.patches as mpatches
-import matplotlib.pyplot as plt
-from matplotlib.patches import Polygon as MplPolygon
-
 from estaite.models.ir import FloorPlate, QAWarning
 
 ROLE_COLORS: dict[str, str] = {
@@ -49,6 +42,13 @@ def render_floorplate_qa_png(
     output_path: Path,
 ) -> Path:
     """Render a crisp 1600px-wide annotated top-down floorplate PNG for human QA & vision LLMs."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.patches as mpatches
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Polygon as MplPolygon
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Collect coordinate extents
@@ -125,13 +125,14 @@ def render_floorplate_qa_png(
         cy = sum(p[1] for p in c.polygon_xy) / len(c.polygon_xy)
         txt_col = "#FFFFFF" if c.element_type in ("lift", "staircase", "shaft") else "#334155"
         if c.area_sqm >= 3.0:
+            short_core = c.label[:11].strip()
             ax.text(
                 cx,
                 cy,
-                f"{c.label}\n{c.area_sqm:.1f}m²",
+                f"{short_core}\n{c.area_sqm:.1f}m²",
                 ha="center",
                 va="center",
-                fontsize=6.2,
+                fontsize=5.8,
                 fontweight="bold",
                 color=txt_col,
                 zorder=5,
@@ -190,7 +191,7 @@ def render_floorplate_qa_png(
                 va="center",
                 fontsize=fs,
                 color="#0F172A",
-                fontweight="medium",
+                fontweight="normal",
                 zorder=6,
             )
 

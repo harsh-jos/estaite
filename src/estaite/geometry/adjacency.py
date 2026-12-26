@@ -35,6 +35,7 @@ def build_unit_adjacencies(
 
     adjacencies: list[Adjacency] = []
     seen_pairs: set[tuple[str, str]] = set()
+    interior_door_indices: set[int] = set()
 
     for i in range(len(room_ids)):
         for j in range(i + 1, len(room_ids)):
@@ -52,9 +53,10 @@ def build_unit_adjacencies(
             # Check if a door/opening intersects this interface zone
             matched_door: DoorEntity | None = None
             door_zone = interface.buffer(0.15)
-            for door in doors:
+            for d_idx, door in enumerate(doors):
                 if door.geometry.intersects(door_zone):
                     matched_door = door
+                    interior_door_indices.add(d_idx)
                     break
 
             pair_key = (ra, rb)
@@ -96,25 +98,33 @@ def build_unit_adjacencies(
                     )
                     seen_pairs.add(pair_key)
 
-    # Detect entry facing direction: look for a door connecting any unit room to a corridor/lobby
+    # Detect entry facing direction: look for a non-interior door connecting a unit room to a corridor/lobby
     entry_facing: VastuQuadrant = "UNKNOWN"
     corridor_bufs = [c.buffer(half_tol) for c in corridor_polys if not c.is_empty]
 
     if corridor_bufs:
         best_origin: Point | None = None
         best_target: Point | None = None
-        for rid, bpoly in buffered.items():
+        # Prefer foyer/living rooms when checking entry doors
+        ordered_rids = sorted(
+            buffered.keys(),
+            key=lambda rid: (0 if "foyer" in rid else (1 if "living" in rid else 2)),
+        )
+        for rid in ordered_rids:
+            bpoly = buffered[rid]
             for cbuf in corridor_bufs:
                 if not bpoly.intersects(cbuf):
                     continue
                 iface = bpoly.intersection(cbuf)
                 if iface.is_empty:
                     continue
-                izone = iface.buffer(0.2)
-                for door in doors:
+                izone = iface.buffer(0.15)
+                for d_idx, door in enumerate(doors):
+                    if d_idx in interior_door_indices:
+                        continue
                     if door.geometry.intersects(izone):
                         best_origin = room_polys[rid].centroid
-                        best_target = door.geometry.centroid
+                        best_target = iface.centroid
                         break
                 if best_target is not None:
                     break
