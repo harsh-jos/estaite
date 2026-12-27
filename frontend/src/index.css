@@ -1,0 +1,51 @@
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+
+@layer app {
+  html,
+  body,
+  #root {
+    height: 100%;
+    color-scheme: light;
+  }
+
+  .plan-image-frame {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    cursor: zoom-in;
+    display: block;
+    transition: border-color 140ms ease;
+  }
+
+  .plan-image-frame:hover {
+    border-color: #9ca3af;
+  }
+
+  .plan-image-full {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    display: block;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    padding: 18px 20px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+
+  .kpi-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}

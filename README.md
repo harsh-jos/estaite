@@ -7,16 +7,19 @@
 ## Quickstart (Under 60 Seconds)
 
 ```bash
-# 1. Install dependencies (Python >= 3.11 + uv)
+# 1. Install Python dependencies (Python >= 3.11 + uv)
 uv sync --extra dev
 
-# 2. Bootstrap the 5-project demo corpus (3 PreDCR residential DXF towers + 2 real ArchiCAD IFC4 buildings)
+# 2. Build the Astryx React 19 Platform Home UI (Node >= 20)
+cd frontend && npm install && npm run build && cd ..
+
+# 3. Bootstrap the 5-project demo corpus (3 PreDCR residential DXF towers + 2 real ArchiCAD IFC4 buildings)
 uv run estaite init-demo ./demo_portfolio
 
-# 3. Compile the entire portfolio into Canonical JSON, SQLite + FTS5, Markdown, Mermaid, and QA PNGs
+# 4. Compile the entire portfolio into Canonical JSON, SQLite + FTS5, Markdown, Mermaid, and QA PNGs
 uv run estaite ingest ./demo_portfolio --out ./compiled --profile predcr_gujarat
 
-# 4. Launch the Platform Home UI (setup, MCP config copy, upload/ingest, DXF profile editor, explorer, compare)
+# 5. Launch the Platform Home UI (Astryx light-mode workspace served by FastAPI)
 uv run estaite ui ./compiled --port 8080
 ```
 

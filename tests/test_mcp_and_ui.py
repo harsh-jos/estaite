@@ -86,11 +86,11 @@ def test_home_ui_api_and_html(tmp_path: Path) -> None:
     app = create_app(compiled_dir=compiled_dir)
     client = TestClient(app)
 
-    # Home UI HTML
+    # Home UI HTML (Astryx React 19 SPA)
     r_home = client.get("/")
     assert r_home.status_code == 200
-    assert "estaite — Portfolio Spatial Platform" in r_home.text
-    assert "MCP Setup" in r_home.text
+    assert "estaite — Spatial Portfolio Platform" in r_home.text
+    assert "/assets/" in r_home.text
 
     # Overview API
     r_ov = client.get("/api/overview")

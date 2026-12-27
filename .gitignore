@@ -49,3 +49,8 @@ demo_portfolio/
 *.swp
 *.swo
 Thumbs.db
+
+# Frontend build & packages
+frontend/node_modules/
+frontend/dist/
+

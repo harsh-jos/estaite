@@ -19,11 +19,13 @@ from typing import Any
 
 import yaml
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from estaite.compiler import compile_project, ingest_portfolio, init_demo_portfolio
-from estaite.config import default_profiles_dir
+from estaite.config import default_profiles_dir, repo_root
 from estaite.mcp_server.server import generate_mcp_client_configs
 from estaite.models.profile import DXFProfile, list_builtin_profiles, load_profile
 from estaite.renderers.html_report import generate_static_html_report
@@ -52,13 +54,34 @@ def create_app(
     up_path = Path(uploads_dir).resolve() if uploads_dir else (compiled_path / "_uploads")
 
     engine = PortfolioQueryEngine(compiled_path)
-    template_path = Path(__file__).resolve().parent / "templates" / "home.html"
+    frontend_dist = repo_root() / "frontend" / "dist"
 
     app = FastAPI(title="estaite — Platform Home", version="0.1.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    assets_dir = frontend_dist / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
-        return HTMLResponse(template_path.read_text(encoding="utf-8"))
+        index_html = frontend_dist / "index.html"
+        if index_html.is_file():
+            return HTMLResponse(index_html.read_text(encoding="utf-8"))
+        return HTMLResponse(
+            """<!doctype html><html lang="en"><body style="font-family:system-ui;padding:2rem;max-width:640px;margin:auto">
+            <h2>estaite frontend is not built yet</h2>
+            <p>Run <code>cd frontend && npm install && npm run build</code> and refresh this page,
+            or run <code>cd frontend && npm run dev</code> on port 5173.</p>
+            </body></html>""",
+            status_code=200,
+        )
 
     @app.get("/api/overview")
     def api_overview() -> dict[str, Any]:
