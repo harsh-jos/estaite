@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import re
+import sqlite3
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
@@ -10,6 +12,11 @@ from typing import Any, Literal
 
 from estaite.renderers.mermaid import render_unit_mermaid_from_rows
 from estaite.store.database import PortfolioDatabase
+
+_FORBIDDEN_SQL_RE = re.compile(
+    r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX)\b",
+    re.IGNORECASE,
+)
 
 
 class PortfolioQueryEngine:
@@ -653,4 +660,130 @@ class PortfolioQueryEngine:
             "units": units,
             "warnings": warns,
             "documents": docs,
+        }
+
+    def get_verification_envelope(self) -> dict[str, Any]:
+        """Return portfolio-wide QA trust metadata attached to MCP tool responses."""
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                "SELECT project_id, name, qa_status, warning_count FROM projects ORDER BY name"
+            ).fetchall()
+        failed = [dict(r) for r in rows if r["qa_status"] == "FAIL"]
+        warned = [dict(r) for r in rows if r["qa_status"] == "WARN"]
+        passed = [dict(r) for r in rows if r["qa_status"] == "PASS"]
+        return {
+            "total_projects": len(rows),
+            "qa_counts": {"PASS": len(passed), "WARN": len(warned), "FAIL": len(failed)},
+            "failed_projects": [p["project_id"] for p in failed],
+            "warned_projects": [
+                {"project_id": p["project_id"], "warning_count": p["warning_count"]} for p in warned
+            ],
+            "carpet_basis_note": (
+                "unit_carpet_sqm reflects explicit CAD unit boundary polylines (including internal partitions) "
+                "when present, or net_room_area_sqm otherwise. Always check qa_warnings and rera_delta_pct."
+            ),
+        }
+
+    def inspect_schema(self) -> dict[str, Any]:
+        """Return compact portfolio inventory, full SQLite schema, row counts, and geometry sandbox reference."""
+        tables_info: dict[str, Any] = {}
+        with self.db.connect() as conn:
+            tbls = conn.execute(
+                """
+                SELECT name, type FROM sqlite_master
+                WHERE type IN ('table', 'view')
+                  AND name NOT LIKE 'sqlite_%'
+                  AND name NOT LIKE 'documents_fts_%'
+                ORDER BY name
+                """
+            ).fetchall()
+            for t in tbls:
+                tname = t["name"]
+                cols = [
+                    {"name": c["name"], "type": c["type"] or "TEXT"}
+                    for c in conn.execute(f'PRAGMA table_info("{tname}")').fetchall()
+                ]
+                cnt = conn.execute(f'SELECT COUNT(*) FROM "{tname}"').fetchone()[0]
+                tables_info[tname] = {"row_count": cnt, "columns": cols}
+
+        projects = self.list_projects()
+        return {
+            "projects": projects,
+            "tables": tables_info,
+            "geometry_sandbox_context": {
+                "variables": ["floor", "units", "rooms", "core", "adjacencies"],
+                "helpers": [
+                    "distance_m(a, b)",
+                    "centroid_distance_m(a, b)",
+                    "overlap_area_sqm(a, b)",
+                    "perimeter_m(a)",
+                    "exterior_wall_length_m(a, tol_m=0.45)",
+                    "nearest(item, candidates)",
+                    "rooms_by_role(role_or_list)",
+                    "core_by_type(type_or_list)",
+                    "math",
+                    "mean",
+                    "median",
+                    "unary_union",
+                ],
+                "rule": "Assign your output to `result` (or end with an expression). Raw polygons stay on disk.",
+            },
+            "verification": self.get_verification_envelope(),
+        }
+
+    def query_sql_readonly(
+        self,
+        sql: str | None = None,
+        queries: dict[str, str] | None = None,
+        max_rows: int = 100,
+    ) -> dict[str, Any]:
+        """Execute one or a batch (up to 8) of strictly read-only SQLite SELECT/WITH queries."""
+        capped_rows = max(1, min(int(max_rows), 500))
+        batch: dict[str, str] = {}
+        if queries:
+            if len(queries) > 8:
+                raise ValueError("Batch `queries` accepts at most 8 named SELECT statements per call.")
+            batch.update(queries)
+        if sql:
+            batch["result"] = sql
+        if not batch:
+            raise ValueError("Provide either `sql` or `queries`.")
+
+        # Validate read-only syntax before opening connection
+        for label, stmt in batch.items():
+            cleaned = stmt.strip().rstrip(";").strip()
+            if ";" in cleaned:
+                raise ValueError(f"Query '{label}' contains multiple statements; only single SELECT/WITH allowed.")
+            if not re.match(r"^(SELECT|WITH)\b", cleaned, re.IGNORECASE):
+                raise ValueError(f"Query '{label}' must start with SELECT or WITH (read-only).")
+            if _FORBIDDEN_SQL_RE.search(cleaned):
+                raise ValueError(f"Query '{label}' contains a forbidden write/DDL keyword.")
+
+        # Open database strictly read-only via SQLite URI
+        ro_uri = f"file:{self.db_path.resolve()}?mode=ro"
+        conn = sqlite3.connect(ro_uri, uri=True, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA query_only = ON;")
+
+        results: dict[str, Any] = {}
+        try:
+            for label, stmt in batch.items():
+                cleaned = stmt.strip().rstrip(";")
+                cur = conn.execute(cleaned)
+                rows = cur.fetchmany(capped_rows + 1)
+                truncated = len(rows) > capped_rows
+                if truncated:
+                    rows = rows[:capped_rows]
+                results[label] = {
+                    "row_count": len(rows),
+                    "truncated": truncated,
+                    "columns": [d[0] for d in cur.description] if cur.description else [],
+                    "rows": [dict(r) for r in rows],
+                }
+        finally:
+            conn.close()
+
+        return {
+            "results": results,
+            "verification": self.get_verification_envelope(),
         }
