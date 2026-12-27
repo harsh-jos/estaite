@@ -6,6 +6,14 @@
 
 ---
 
+## Product Showcase Demo (1m 38s)
+
+[![Watch the estaite 98-second showcase demo](assets/demo/estaite-showcase-poster.png)](https://github.com/harsh-jos/estaite/raw/main/assets/demo/estaite-showcase.mp4)
+
+> Download or view directly: [`assets/demo/estaite-showcase.mp4`](assets/demo/estaite-showcase.mp4) (7.9 MB · 720p H.264 + Microsoft Neural TTS narration).
+
+---
+
 ## Quickstart (Under 60 Seconds)
 
 ```bash

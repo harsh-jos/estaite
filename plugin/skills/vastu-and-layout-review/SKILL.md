@@ -34,7 +34,7 @@ Combine deterministic SQL orientation filters, pre-computed door/wall topology g
    - **Preferred entry:** `u.entry_facing IN ('N', 'NE', 'E')`
    - **Agni (SE) or Vayu (NW) kitchen:** `EXISTS (SELECT 1 FROM rooms r WHERE r.unit_id = u.unit_id AND r.role = 'kitchen' AND r.vastu_quadrant IN ('SE', 'NW'))`
    - **South-West master bedroom:** `EXISTS (SELECT 1 FROM rooms r WHERE r.unit_id = u.unit_id AND r.role = 'master_bedroom' AND r.vastu_quadrant = 'SW')`
-   - **Zero hot West-facing bedrooms:** `NOT EXISTS (SELECT 1 FROM rooms r WHERE r.unit_id = u.unit_id AND r.role IN ('bedroom', 'master_bedroom') AND r.has_west_exposure = 1)`
+   - **Zero hot West-facing bedrooms:** `u.bhk IS NOT NULL AND NOT EXISTS (SELECT 1 FROM rooms r WHERE r.unit_id = u.unit_id AND r.role IN ('bedroom', 'master_bedroom') AND r.has_west_exposure = 1)`
 
 3. **Inspect Room Proportions & Circulation Topology (`get_unit_context`)**:
    - Review `rooms` for narrow/bowling-alley proportions (`aspect_ratio > 2.4`), natural light (`has_exterior_wall`), and exterior faces.

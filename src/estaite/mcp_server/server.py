@@ -32,6 +32,7 @@ def build_mcp_server(compiled_dir: Path) -> MCPServer:
 
     mcp = MCPServer(
         name="estaite",
+        version="0.1.0",
         instructions=(
             "Portfolio Spatial Compiler MCP Server. Operates over verified, deterministically "
             "compiled CAD/BIM projects (.dxf and .ifc) stored locally in SQLite + lossless 2D polygons.\n\n"

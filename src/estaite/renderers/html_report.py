@@ -9,8 +9,6 @@ from typing import Any
 
 from jinja2 import Environment, select_autoescape
 
-from estaite.store.queries import PortfolioQueryEngine
-
 _REPORT_TEMPLATE = """<!doctype html>
 <html lang="en">
 <head>
@@ -545,6 +543,8 @@ def _encode_png_data_uri(path_str: str | None) -> str | None:
 
 def generate_static_html_report(compiled_dir: Path, output_path: Path) -> Path:
     """Render a standalone, offline-ready HTML comparison dashboard from compiled portfolio data."""
+    from estaite.store.queries import PortfolioQueryEngine
+
     engine = PortfolioQueryEngine(compiled_dir)
     projects = engine.list_projects()
     units = engine.search_units(limit=500, include_failed=True)
