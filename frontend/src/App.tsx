@@ -14,7 +14,6 @@ import { Text } from '@astryxdesign/core/Text'
 import { TopNav } from '@astryxdesign/core/TopNav'
 import { VStack } from '@astryxdesign/core/VStack'
 import {
-  Building2,
   Columns2,
   Download,
   Home,
@@ -116,8 +115,16 @@ export default function App() {
       header={
         <SideNavHeading
           heading="estaite"
-          subheading="Spatial Portfolio"
-          icon={<Building2 size={20} />}
+          subheading="AI Real Estate Plugin"
+          icon={
+            <img
+              src="/logo-mark.png"
+              alt="estaite logo"
+              width={24}
+              height={24}
+              style={{ display: 'block', objectFit: 'contain' }}
+            />
+          }
         />
       }
       footer={

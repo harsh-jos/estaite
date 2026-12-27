@@ -1,6 +1,8 @@
-# `estaite`
+<p align="center">
+  <img src="assets/brand/logo-full.png" alt="estaite — AI Real Estate Plugin" width="360" />
+</p>
 
-> **Local-first Portfolio Spatial Compiler, Home UI & MCP Server** (Python) that ingests historical architectural drawings (`.dxf` + `.ifc`), compiles them into a verified spatial knowledge base (`building.json` + `portfolio.sqlite` + `summary.md` + `topology.mmd` + annotated `floor_*_qa.png`), provides a **local Platform Home UI** for setup/management/visual comparison, and exposes **7 deterministic portfolio benchmarking tools** to Claude, Cursor, and ChatGPT via **MCP**.
+> **Local-first Portfolio Spatial Compiler, Home UI & MCP Server** (Python) that ingests historical architectural drawings (`.dxf` + `.ifc`), compiles them into a verified spatial knowledge base (`building.json` + `portfolio.sqlite` + `summary.md` + `topology.mmd` + annotated `floor_*_qa.png`), provides a **local Platform Home UI** for setup/management/visual comparison, and exposes **5 generalized deterministic spatial tools + 4 playbooks** to Claude, Cursor, and ChatGPT via **MCP**.
 
 ---
 

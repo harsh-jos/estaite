@@ -69,6 +69,24 @@ def create_app(
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
+    _PUBLIC_BRAND_FILES = {
+        "favicon.ico": "image/x-icon",
+        "favicon.png": "image/png",
+        "logo-mark.png": "image/png",
+        "logo-icon-tile.png": "image/png",
+        "logo-full.png": "image/png",
+    }
+
+    @app.get("/{asset_name}")
+    def public_brand_asset(asset_name: str) -> FileResponse:
+        media = _PUBLIC_BRAND_FILES.get(asset_name)
+        if not media:
+            raise HTTPException(status_code=404, detail="Not found")
+        target = frontend_dist / asset_name
+        if not target.is_file():
+            raise HTTPException(status_code=404, detail="Asset not built")
+        return FileResponse(target, media_type=media)
+
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
         index_html = frontend_dist / "index.html"
