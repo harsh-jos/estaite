@@ -1,0 +1,13 @@
+{
+  "name": "estaite",
+  "displayName": "estaite Spatial Intelligence",
+  "description": "Local-first architectural portfolio spatial compiler and deterministic MCP server for benchmarking historical .dxf and .ifc floor plates, Vastu/sun exposure, and Shapely geometry audits.",
+  "version": "0.1.0",
+  "repository": "https://github.com/harsh-jos/estaite",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Benchmark floor efficiency, core ratio, corridor waste, and loading % across our compiled portfolio",
+    "Which 3BHK units have zero West-facing bedrooms, SE kitchens, and lowest loading %?",
+    "Audit Ambli Residency for wet-wall shaft proximity, exterior daylight ratio, and bedroom widths"
+  ]
+}

@@ -85,17 +85,19 @@ Consumption Layer
 
 ---
 
-## MCP Tools (`estaite serve`)
+## Generalized MCP Server & Plugin Bundle (`estaite serve` + `plugin/`)
 
-| Tool | Description |
+Rather than brittle single-purpose tools, `estaite` exposes **5 general, composable deterministic primitives** + **4 built-in MCP workflow playbooks (`@mcp.prompt`)** + a **packaged agent plugin (`plugin/`)** containing always-on QA guardrails (`rules/AGENTS.md`) and 3 operational skills (`portfolio-benchmarking`, `spatial-geometry-audit`, `vastu-and-layout-review`). Raw CAD coordinates stay on disk and never bloat the LLM context window.
+
+| Tool | Role |
 | :--- | :--- |
-| `list_projects` | List indexed projects with typical efficiency %, core/corridor ratios, unit mix, and QA status. |
-| `search_units` | Filter & rank units by BHK, carpet sq ft, max loading %, entry facing, corner flag, Vastu quadrants, and West-bedroom exclusion. |
-| `benchmark_efficiency` | Aggregate min/median/max floor efficiency, core %, corridor %, loading %, and units/lift grouped by project, BHK, city, or typology. |
-| `compare_floorplates` | Side-by-side matrix comparing 2–6 typical floor plates and QA flags. |
-| `get_unit_dossier` | Complete room table (`width × length`, MRBB aspect ratio, Vastu quadrant, exterior faces), typed adjacencies (`door`/`opening`/`shared_wall`), and derived Mermaid topology. |
-| `get_floor_visual` | Returns native MCP `ImageContent` (`image/png`) of the annotated QA floor plate alongside a deterministic KPI caption. |
-| `search_notes` | SQLite FTS5 full-text search across `project.yaml` notes and sidecar `.pdf`/`.txt`/`.md` specifications. |
+| `inspect_schema` | Discover indexed projects, QA statuses, exact SQLite tables/columns, FTS5 index, and Shapely sandbox helpers in one call. |
+| `query_portfolio_sql` | Run single or batched (up to 8) strictly read-only SQLite `SELECT`/`WITH` queries (filtering, efficiency benchmarks, Vastu screening, FTS5 spec search) with automatic QA trust metadata. |
+| `run_geometry_check` | Execute sandboxed read-only Python/Shapely spatial checks directly against lossless 2D polygons on disk (wet-wall shaft proximity, lift-to-unit distances, exterior daylight facade ratio, CGDCR rule compliance). |
+| `get_unit_context` | Retrieve one unit's complete room breakdown, typed adjacencies, derived Mermaid topology, and RERA delta. |
+| `get_visual` | Return native MCP `ImageContent` (`image/png`) of the annotated QA floor plate alongside a deterministic KPI caption. |
+
+**Built-in MCP Playbooks:** `underwriting_benchmark`, `vastu_and_sun_audit`, `spatial_compliance_check`, `unit_deep_dive`.
 
 ---
 

@@ -121,6 +121,7 @@ export interface McpConfigResponse {
   http_serve_cmd: string
   http_url: string
   tools: Array<{ name: string; purpose: string }>
+  playbooks?: Array<{ name: string; purpose: string }>
 }
 
 export interface ProfileItem {

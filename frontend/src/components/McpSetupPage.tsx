@@ -114,22 +114,44 @@ export function McpSetupPage({ config, onNotify }: McpSetupPageProps) {
       <Divider />
 
       <Grid columns={{ minWidth: 320 }} gap={6}>
-        <VStack gap={3}>
-          <VStack gap={0.5}>
-            <Heading level={4}>7 Verified MCP Tools</Heading>
-            <Text type="supporting" color="secondary">
-              Deterministic numbers and annotated floor images straight from the geometry compiler.
-            </Text>
+        <VStack gap={4}>
+          <VStack gap={3}>
+            <VStack gap={0.5}>
+              <Heading level={4}>5 Generalized Deterministic Tools</Heading>
+              <Text type="supporting" color="secondary">
+                Composable SQL, sandboxed Shapely geometry, unit dossiers, and floor visuals—zero raw coordinates in LLM context.
+              </Text>
+            </VStack>
+
+            <VStack gap={2}>
+              {(config?.tools ?? []).map((t) => (
+                <VStack key={t.name} gap={0.5} style={{ paddingBottom: 10, borderBottom: '1px solid #eceef2' }}>
+                  <Code>{t.name}</Code>
+                  <Text type="supporting" color="secondary">{t.purpose}</Text>
+                </VStack>
+              ))}
+            </VStack>
           </VStack>
 
-          <VStack gap={2}>
-            {(config?.tools ?? []).map((t) => (
-              <VStack key={t.name} gap={0.5} style={{ paddingBottom: 10, borderBottom: '1px solid #eceef2' }}>
-                <Code>{t.name}</Code>
-                <Text type="supporting" color="secondary">{t.purpose}</Text>
+          {(config?.playbooks?.length ?? 0) > 0 && (
+            <VStack gap={3}>
+              <VStack gap={0.5}>
+                <Heading level={4}>4 Built-In Playbooks (MCP Prompts)</Heading>
+                <Text type="supporting" color="secondary">
+                  Step-by-step verification recipes bundled with the MCP server and the <Code>plugin/</Code> package.
+                </Text>
               </VStack>
-            ))}
-          </VStack>
+
+              <VStack gap={2}>
+                {(config?.playbooks ?? []).map((pb) => (
+                  <VStack key={pb.name} gap={0.5} style={{ paddingBottom: 10, borderBottom: '1px solid #eceef2' }}>
+                    <Code>{pb.name}</Code>
+                    <Text type="supporting" color="secondary">{pb.purpose}</Text>
+                  </VStack>
+                ))}
+              </VStack>
+            </VStack>
+          )}
         </VStack>
 
         <VStack gap={3}>
